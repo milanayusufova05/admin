@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Админ-панель — Амила Умарова</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2557A7;
+    --blue-light: #4A7FCC;
+    --blue-pale: #D6E4F7;
+    --blue-dark: #1A3F7A;
+    --ivory: #F4F1EB;
+    --ivory-mid: #EFECE4;
+    --ink: #1A1A1A;
+    --ink-soft: #3D3D3D;
+    --muted: #8A8983;
+    --white: #FFFFFF;
+    --border: #D9D5CA;
+    --green: #16A34A;
+    --green-pale: #DCFCE7;
+    --red: #DC2626;
+    --red-pale: #FEE2E2;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--ivory);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* LOGIN */
+  .login-screen {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .login-box {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 48px 40px;
+    width: 100%; max-width: 400px;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+  }
+  .login-logo {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 1.1rem;
+    color: var(--blue);
+    margin-bottom: 8px;
+  }
+  .login-subtitle {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 36px;
+    font-weight: 500;
+  }
+  .login-box h2 {
+    font-family: 'Dela Gothic One', sans-serif;
+    font-size: 1.6rem;
+    margin-bottom: 28px;
+    color: var(--ink);
+  }
+
+  /* ADMIN */
+  .admin-screen { display: none; min-height: 100vh; }
+  .admin-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .admin-logo { font-family: 'Dela Gothic One'; font-size: 1rem; color: var(--blue); }
+  .admin-user {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 0.82rem; color: var(--muted); font-weight: 600;
+  }
+  .logout-btn {
+    background: none; border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 100px; cursor: pointer;
+    font-family: 'Manrope'; font-size: 0.78rem; font-weight: 700;
+    color: var(--ink-soft); transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .admin-body { padding: 40px 5%; max-width: 700px; margin: 0 auto; }
+  .admin-title {
+    font-family: 'Dela Gothic One'; font-size: 1.8rem;
+    margin-bottom: 8px;
+  }
+  .admin-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 40px; line-height: 1.6; }
+
+  .price-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .price-card-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px;
+  }
+  .price-card-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+  }
+  .price-card-icon.solo { background: var(--blue-pale); }
+  .price-card-icon.vip { background: var(--blue-dark); }
+  .price-card-title {
+    font-family: 'Dela Gothic One'; font-size: 1.1rem;
+    color: var(--ink);
+  }
+  .price-card-sub { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+  .price-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 16px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 6px; }
+  .field-label {
+    font-size: 0.75rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .field-wrap { position: relative; }
+  .field-wrap input {
+    width: 100%; padding: 12px 40px 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Manrope'; font-size: 1.1rem;
+    font-weight: 800; color: var(--ink);
+    background: var(--ivory);
+    outline: none; transition: border-color 0.2s, background 0.2s;
+    -moz-appearance: textfield;
+  }
+  .field-wrap input:focus { border-color: var(--blue); background: var(--white); }
+  .field-wrap input::-webkit-outer-spin-button,
+  .field-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .field-currency {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-weight: 800; font-size: 1rem; color: var(--muted);
+    pointer-events: none;
+  }
+
+  .save-btn {
+    width: 100%; padding: 14px;
+    background: var(--blue); color: var(--white);
+    border: none; border-radius: 100px;
+    font-family: 'Manrope'; font-size: 1rem; font-weight: 800;
+    cursor: pointer; transition: all 0.25s;
+    margin-top: 8px;
+  }
+  .save-btn:hover { background: var(--blue-dark); transform: translateY(-2px); }
+  .save-btn:active { transform: translateY(0); }
+
+  .toast {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--green); color: var(--white);
+    padding: 14px 28px; border-radius: 100px;
+    font-weight: 700; font-size: 0.9rem;
+    box-shadow: 0 8px 24px rgba(22,163,74,0.35);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap; z-index: 1000;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: var(--red); box-shadow: 0 8px 24px rgba(220,38,38,0.35); }
+
+  .preview-strip {
+    background: var(--blue-pale);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    display: flex; align-items: center; gap: 16px;
+    border: 1px solid rgba(37,87,167,0.15);
+  }
+  .preview-strip-icon { font-size: 1.5rem; }
+  .preview-strip p { font-size: 0.88rem; color: var(--blue-dark); line-height: 1.55; }
+  .preview-strip a { color: var(--blue); font-weight: 700; text-decoration: none; }
+  .preview-strip a:hover { text-decoration: underline; }
+
+  .current-preview {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-bottom: 32px;
+  }
+  .preview-item {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 20px;
+  }
+  .preview-item-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .preview-item-price { font-family: 'Dela Gothic One'; font-size: 1.5rem; color: var(--blue); }
+  .preview-item-old { font-size: 0.82rem; color: var(--muted); text-decoration: line-through; margin-top: 2px; }
+
+  /* FORM */
+  .form-field { margin-bottom: 20px; }
+  .form-field label { display: block; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+  .form-field input {
+    width: 100%; padding: 13px 16px;
+    border: 1px solid var(--border); border-radius: 12px;
+    font-family: 'Manrope'; font-size: 0.95rem; color: var(--ink);
+    background: var(--ivory); outline: none; transition: all 0.2s;
+  }
+  .form-field input:focus { border-color: var(--blue); background: var(--white); box-shadow: 0 0 0 3px rgba(37,87,167,0.08); }
+  .login-btn {
+    width: 100%; padding: 14px;
+    background: var(--blue); color: var(--white);
+    border: none; border-radius: 100px;
+    font-family: 'Manrope'; font-size: 1rem; font-weight: 800;
+    cursor: pointer; transition: all 0.25s;
+  }
+  .login-btn:hover { background: var(--blue-dark); transform: translateY(-2px); }
+  .error-msg {
+    background: var(--red-pale); color: var(--red);
+    padding: 10px 16px; border-radius: 10px;
+    font-size: 0.85rem; font-weight: 600;
+    margin-top: 12px; display: none;
+    border-left: 3px solid var(--red);
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* Hint box */
+  .hint-box {
+    background: var(--ivory-mid);
+    border-radius: 14px; padding: 16px 20px;
+    font-size: 0.82rem; color: var(--ink-soft);
+    line-height: 1.6; margin-top: 20px;
+    border: 1px solid var(--border);
+  }
+  .hint-box strong { color: var(--ink); }
+
+  @media(max-width:600px) {
+    .login-box { padding: 36px 24px; }
+    .price-row { grid-template-columns: 1fr; }
+    .current-preview { grid-template-columns: 1fr 1fr; }
+    .admin-body { padding: 24px 4%; }
+    .price-card { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">АМИЛА УМАРОВА</div>
+    <div class="login-subtitle">Панель управления</div>
+    <h2>Вход в систему</h2>
+    <div class="form-field">
+      <label>Логин</label>
+      <input type="text" id="loginInput" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="form-field">
+      <label>Пароль</label>
+      <input type="password" id="passInput" placeholder="••••••••" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Войти →</button>
+    <div class="error-msg" id="loginError">Неверный логин или пароль</div>
+    <div class="hint-box" style="margin-top:20px;">
+      <strong>Данные для входа:</strong><br>
+      Логин: <code>admin</code><br>
+      Пароль: <code>amila2025</code><br>
+      <span style="color:var(--muted);font-size:0.78rem;">Смените пароль в коде файла после первого входа</span>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN SCREEN -->
+<div class="admin-screen" id="adminScreen">
+  <div class="admin-header">
+    <div class="admin-logo">АМИЛА УМАРОВА · АДМИН</div>
+    <div class="admin-user">
+      <span>👤 admin</span>
+      <button class="logout-btn" onclick="doLogout()">Выйти</button>
+    </div>
+  </div>
+
+  <div class="admin-body">
+    <h1 class="admin-title">Управление ценами</h1>
+    <p class="admin-desc">Измените цены на тарифы — они сразу обновятся на сайте. Изменения сохраняются в браузере и применяются автоматически.</p>
+
+    <div class="preview-strip">
+      <span class="preview-strip-icon">🌐</span>
+      <p>После сохранения цены обновятся на сайте автоматически. <a href="amila_umarova_v3.html" target="_blank">Открыть сайт →</a></p>
+    </div>
+
+    <!-- Current prices preview -->
+    <div class="current-preview" id="currentPreview">
+      <div class="preview-item">
+        <div class="preview-item-label">Solo Agent — сейчас</div>
+        <div class="preview-item-price" id="previewSolo">2 990 ₽</div>
+        <div class="preview-item-old" id="previewSoloOld">было 5 990 ₽</div>
+      </div>
+      <div class="preview-item">
+        <div class="preview-item-label">VIP Agent — сейчас</div>
+        <div class="preview-item-price" id="previewVip">6 990 ₽</div>
+        <div class="preview-item-old" id="previewVipOld">было 13 990 ₽</div>
+      </div>
+    </div>
+
+    <!-- SOLO Card -->
+    <div class="price-card">
+      <div class="price-card-header">
+        <div class="price-card-icon solo">🎯</div>
+        <div>
+          <div class="price-card-title">SOLO AGENT</div>
+          <div class="price-card-sub">Тариф 1 — самостоятельное обучение</div>
+        </div>
+      </div>
+      <div class="price-row">
+        <div class="field-group">
+          <div class="field-label">Актуальная цена (₽)</div>
+          <div class="field-wrap">
+            <input type="number" id="soloPrice" value="2990" min="0" max="999999">
+            <span class="field-currency">₽</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Старая цена (зачёркнутая)</div>
+          <div class="field-wrap">
+            <input type="number" id="soloOld" value="5990" min="0" max="999999">
+            <span class="field-currency">₽</span>
+          </div>
+        </div>
+      </div>
+      <button class="save-btn" onclick="saveTariff('solo')">Сохранить Solo Agent →</button>
+    </div>
+
+    <!-- VIP Card -->
+    <div class="price-card">
+      <div class="price-card-header">
+        <div class="price-card-icon vip" style="color:white;">⭐</div>
+        <div>
+          <div class="price-card-title">VIP AGENT</div>
+          <div class="price-card-sub">Тариф 2 — личное наставничество от Амилы</div>
+        </div>
+      </div>
+      <div class="price-row">
+        <div class="field-group">
+          <div class="field-label">Актуальная цена (₽)</div>
+          <div class="field-wrap">
+            <input type="number" id="vipPrice" value="6990" min="0" max="999999">
+            <span class="field-currency">₽</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Старая цена (зачёркнутая)</div>
+          <div class="field-wrap">
+            <input type="number" id="vipOld" value="13990" min="0" max="999999">
+            <span class="field-currency">₽</span>
+          </div>
+        </div>
+      </div>
+      <button class="save-btn" onclick="saveTariff('vip')">Сохранить VIP Agent →</button>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Save All -->
+    <button class="save-btn" onclick="saveAll()" style="background:var(--blue-dark);">
+      💾 Сохранить все цены сразу
+    </button>
+
+    <div class="hint-box">
+      <strong>Как это работает:</strong><br>
+      Цены хранятся в браузере (localStorage). При открытии сайта он автоматически считывает актуальные цены. Если вам нужно сбросить цены к исходным — нажмите кнопку ниже.
+    </div>
+
+    <button onclick="resetPrices()" style="
+      margin-top:12px;width:100%;padding:12px;background:none;
+      border:1px solid var(--border);border-radius:100px;
+      font-family:'Manrope';font-size:0.88rem;font-weight:700;
+      color:var(--muted);cursor:pointer;transition:all 0.2s;">
+      Сбросить к исходным ценам
+    </button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Цены сохранены</div>
+
+<script>
+// ── CREDENTIALS (change password here) ──
+const ADMIN_LOGIN = 'admin';
+const ADMIN_PASS  = 'amila2025';
+
+const DEFAULT_PRICES = {
+  solo_price: 2990,
+  solo_old:   5990,
+  vip_price:  6990,
+  vip_old:    13990
+};
+
+// ── AUTH ──
+function doLogin() {
+  const login = document.getElementById('loginInput').value.trim();
+  const pass  = document.getElementById('passInput').value;
+  const err   = document.getElementById('loginError');
+  if (login === ADMIN_LOGIN && pass === ADMIN_PASS) {
+    sessionStorage.setItem('amila_admin', '1');
+    showAdmin();
+  } else {
+    err.style.display = 'block';
+    document.getElementById('passInput').value = '';
+    document.getElementById('passInput').focus();
+    setTimeout(() => err.style.display = 'none', 3000);
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem('amila_admin');
+  document.getElementById('adminScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginInput').value = '';
+  document.getElementById('passInput').value = '';
+}
+
+function showAdmin() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminScreen').style.display = 'block';
+  loadCurrentPrices();
+}
+
+// ── PRICES ──
+function getPrices() {
+  try {
+    const saved = localStorage.getItem('amila_prices');
+    return saved ? {...DEFAULT_PRICES, ...JSON.parse(saved)} : {...DEFAULT_PRICES};
+  } catch(e) { return {...DEFAULT_PRICES}; }
+}
+
+function formatPrice(n) {
+  return Number(n).toLocaleString('ru-RU');
+}
+
+function loadCurrentPrices() {
+  const p = getPrices();
+  document.getElementById('soloPrice').value = p.solo_price;
+  document.getElementById('soloOld').value   = p.solo_old;
+  document.getElementById('vipPrice').value  = p.vip_price;
+  document.getElementById('vipOld').value    = p.vip_old;
+  updatePreview(p);
+}
+
+function updatePreview(p) {
+  document.getElementById('previewSolo').textContent    = formatPrice(p.solo_price) + ' ₽';
+  document.getElementById('previewSoloOld').textContent = 'было ' + formatPrice(p.solo_old) + ' ₽';
+  document.getElementById('previewVip').textContent     = formatPrice(p.vip_price) + ' ₽';
+  document.getElementById('previewVipOld').textContent  = 'было ' + formatPrice(p.vip_old) + ' ₽';
+}
+
+function saveTariff(type) {
+  const p = getPrices();
+  if (type === 'solo') {
+    const price = parseInt(document.getElementById('soloPrice').value) || 0;
+    const old   = parseInt(document.getElementById('soloOld').value) || 0;
+    if (price <= 0) { showToast('Введите корректную цену', true); return; }
+    p.solo_price = price;
+    p.solo_old   = old;
+  } else {
+    const price = parseInt(document.getElementById('vipPrice').value) || 0;
+    const old   = parseInt(document.getElementById('vipOld').value) || 0;
+    if (price <= 0) { showToast('Введите корректную цену', true); return; }
+    p.vip_price = price;
+    p.vip_old   = old;
+  }
+  localStorage.setItem('amila_prices', JSON.stringify(p));
+  updatePreview(p);
+  showToast('✓ Цены сохранены и применены на сайте');
+}
+
+function saveAll() {
+  const p = {
+    solo_price: parseInt(document.getElementById('soloPrice').value) || DEFAULT_PRICES.solo_price,
+    solo_old:   parseInt(document.getElementById('soloOld').value)   || DEFAULT_PRICES.solo_old,
+    vip_price:  parseInt(document.getElementById('vipPrice').value)  || DEFAULT_PRICES.vip_price,
+    vip_old:    parseInt(document.getElementById('vipOld').value)    || DEFAULT_PRICES.vip_old,
+  };
+  localStorage.setItem('amila_prices', JSON.stringify(p));
+  updatePreview(p);
+  showToast('✓ Все цены сохранены и применены на сайте');
+}
+
+function resetPrices() {
+  if (!confirm('Сбросить цены к исходным (Solo 2990/5990, VIP 6990/13990)?')) return;
+  localStorage.removeItem('amila_prices');
+  loadCurrentPrices();
+  showToast('Цены сброшены к исходным');
+}
+
+// ── TOAST ──
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── INIT ──
+if (sessionStorage.getItem('amila_admin') === '1') {
+  showAdmin();
+}
+
+// Live preview as user types
+['soloPrice','soloOld','vipPrice','vipOld'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    const p = {
+      solo_price: parseInt(document.getElementById('soloPrice').value) || 0,
+      solo_old:   parseInt(document.getElementById('soloOld').value)   || 0,
+      vip_price:  parseInt(document.getElementById('vipPrice').value)  || 0,
+      vip_old:    parseInt(document.getElementById('vipOld').value)    || 0,
+    };
+    updatePreview(p);
+  });
+});
+</script>
+</body>
+</html>
